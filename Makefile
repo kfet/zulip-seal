@@ -35,7 +35,7 @@ test-race-cover: | $(BINDIR)
 
 # The library must compile for every platform its users ship to.
 cross:
-	for t in darwin/arm64 darwin/amd64 linux/amd64 linux/arm64 windows/amd64; do \
+	for t in darwin/arm64 darwin/amd64 linux/amd64 linux/arm64 linux/arm windows/amd64; do \
 		GOOS=$${t%/*} GOARCH=$${t#*/} CGO_ENABLED=0 go build ./... || exit 1; done
 
 check-no-leak:
