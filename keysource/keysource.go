@@ -136,10 +136,17 @@ func (s Source) Check(getenv Getenv) error {
 	return checkPlugin(filepath.Join(a.PluginDir, "age-plugin-"+name))
 }
 
-// checkPlugin refuses a plugin binary that is missing or that group or
-// others can write: it unwraps the key, so it is as trusted as the
+// checkPlugin refuses a plugin binary that is missing, or that group or
+// others can write or replace (through its directory): it unwraps the key, so it is as trusted as the
 // caller.
 func checkPlugin(path string) error {
+	dir, err := os.Stat(filepath.Dir(path))
+	if err != nil {
+		return fmt.Errorf("keysource: plugin dir: %w", err)
+	}
+	if dir.Mode().Perm()&0o022 != 0 {
+		return fmt.Errorf("keysource: plugin dir %s is writable by group or others (mode %v): the plugin could be replaced", filepath.Dir(path), dir.Mode().Perm())
+	}
 	st, err := os.Stat(path)
 	if err != nil {
 		return fmt.Errorf("keysource: plugin: %w", err)

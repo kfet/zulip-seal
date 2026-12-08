@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.2.1]
+
+### Fixed
+- `keysource` also refuses a plugin directory that group or others can write: the plugin binary in it could be replaced.
+
 ## [0.2.0]
 
 ### Added

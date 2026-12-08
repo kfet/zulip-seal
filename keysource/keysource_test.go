@@ -76,6 +76,7 @@ func newRig(t *testing.T) *rig {
 	dir := t.TempDir()
 	r := &rig{dir: dir, pluginDir: filepath.Join(dir, "bin")}
 	os.Mkdir(r.pluginDir, 0o755)
+	os.Chmod(r.pluginDir, 0o755)
 	exe, err := os.Executable()
 	if err != nil {
 		t.Fatal(err)
@@ -279,6 +280,7 @@ func TestAgeFailures(t *testing.T) {
 	check("no plugin dir", Age{File: r.encFile, Identity: good}, "plugin dir")
 	empty := filepath.Join(r.dir, "empty")
 	os.Mkdir(empty, 0o755)
+	os.Chmod(empty, 0o755)
 	check("plugin missing", Age{File: r.encFile, Identity: good, PluginDir: empty}, "plugin")
 	read("plugin missing", Age{File: r.encFile, Identity: good, PluginDir: empty}, "plugin")
 
@@ -295,6 +297,7 @@ func TestAgeFailures(t *testing.T) {
 
 func TestCheckPlugin(t *testing.T) {
 	dir := t.TempDir()
+	os.Chmod(dir, 0o755)
 	write := func(name string, mode os.FileMode) string {
 		p := filepath.Join(dir, name)
 		os.WriteFile(p, []byte("#!/bin/sh\n"), 0o700)
@@ -312,5 +315,13 @@ func TestCheckPlugin(t *testing.T) {
 	}
 	if err := checkPlugin(dir); err == nil {
 		t.Fatal("dir")
+	}
+	if err := checkPlugin(filepath.Join(dir, "none", "x")); err == nil || !strings.Contains(err.Error(), "plugin dir") {
+		t.Fatal(err)
+	}
+	os.Chmod(dir, 0o777)
+	defer os.Chmod(dir, 0o755)
+	if err := checkPlugin(filepath.Join(dir, "ok")); err == nil || !strings.Contains(err.Error(), "plugin dir") {
+		t.Fatal(err)
 	}
 }
