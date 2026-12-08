@@ -21,3 +21,16 @@ jobs:
             git diff
             exit 1
           fi
+
+  se-helper:
+    # The Secure Enclave helper is Swift: build it, and check that it
+    # answers. A hosted runner has no Secure Enclave, so it must refuse
+    # in JSON, not crash.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - run: swiftc -O se/helper/main.swift -o zulip-seal-se
+      - run: |
+          out=$(echo '{"cmd":"create-ec"}' | ./zulip-seal-se)
+          echo "$out"
+          echo "$out" | grep -q '"ok"'

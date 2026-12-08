@@ -6,15 +6,20 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/kfet/zulip-seal/device"
 	"github.com/kfet/zulip-seal/envelope"
 )
 
-func ring(t *testing.T) *envelope.Keyring {
-	k, err := envelope.NewKeyring(map[uint32][]byte{1: bytes.Repeat([]byte{1}, 32)})
+func ring(t *testing.T) *envelope.Ring {
+	var b bytes.Buffer
+	if err := device.GenerateFile(&b, nil); err != nil {
+		t.Fatal(err)
+	}
+	d, err := device.OpenFile(b.Bytes(), device.HeapAlloc)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return k
+	return envelope.NewRing(d, nil)
 }
 
 func TestCache(t *testing.T) {

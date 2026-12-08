@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [0.3.0]
+
+### Changed
+- **Breaking, new wire format (`zb2`, `zkb2`, `zs2`).** Keys are now device key pairs (P-256 + ML-KEM-768) with a hybrid KEM (X-Wing-style HKDF-SHA256 combiner, ChaCha20-Poly1305). A stream descriptor, passed out of band, wraps the topic key of an epoch to every party; each sender posts its sender key, wrapped to every party, in the stream's keys topic. No shared master key; X25519 and age are gone.
+
+### Added
+- `device` (key pair, insecure `File` backend), `kem`, `tpm` (Linux TPM 2.0: ECDH in the TPM, ML-KEM seed sealed by the TPM), `se` (macOS Secure Enclave through the Swift helper `zulip-seal-se`, with Secure Enclave ML-KEM-768 on macOS 26 and later).
+- `devconf`: one JSON config shape for a device and its descriptors, shared by zlite-relay and zulip-acp; `requireHardware` refuses the file backend.
+- Threat model in the README, including harvest-now-decrypt-later and what stays in memory.
+
+### Removed
+- `keyfile`, `enroll`, `keysource` (replaced by `device` and the backends).
+
 ## [0.2.1]
 
 ### Fixed

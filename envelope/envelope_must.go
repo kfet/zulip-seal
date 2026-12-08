@@ -2,6 +2,8 @@ package envelope
 
 import (
 	"crypto/cipher"
+	"github.com/kfet/zulip-seal/device"
+	"github.com/kfet/zulip-seal/kem"
 	"io"
 
 	"golang.org/x/crypto/chacha20poly1305"
@@ -23,4 +25,16 @@ func mustRead(r io.Reader, b []byte) {
 	if _, err := io.ReadFull(r, b); err != nil {
 		panic(err)
 	}
+}
+
+// mustWrap wraps a KeySize secret. kem.Wrap fails only on a recipient
+// count outside 1..255 or a secret over kem.MaxSecret; the callers pass
+// KeySize bytes and one recipient, or the recipients of a descriptor,
+// which AddDescriptor keeps within 1..255.
+func mustWrap(recips []device.Public, info, secret []byte) []byte {
+	w, err := kem.Wrap(recips, info, secret)
+	if err != nil {
+		panic(err)
+	}
+	return w
 }

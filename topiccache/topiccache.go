@@ -47,7 +47,7 @@ func (c *Cache) Name(token string) (string, bool) {
 }
 
 // Load reads a sealed cache from path. A missing file gives an empty cache.
-func Load(path string, k *envelope.Keyring) (*Cache, error) {
+func Load(path string, r *envelope.Ring) (*Cache, error) {
 	c := New()
 	b, err := os.ReadFile(path)
 	if errors.Is(err, fs.ErrNotExist) {
@@ -56,7 +56,7 @@ func Load(path string, k *envelope.Keyring) (*Cache, error) {
 	if err != nil {
 		return nil, err
 	}
-	pt, err := k.OpenState(label, string(b))
+	pt, err := r.OpenState(label, string(b))
 	if err != nil {
 		return nil, err
 	}
@@ -69,14 +69,14 @@ func Load(path string, k *envelope.Keyring) (*Cache, error) {
 
 // Save writes the cache to path when it changed since the last save. The
 // write is atomic.
-func (c *Cache) Save(path string, k *envelope.Keyring) error {
+func (c *Cache) Save(path string, r *envelope.Ring) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if !c.dirty {
 		return nil
 	}
 	pt, _ := json.Marshal(c.names)
-	sealed := k.SealState(label, pt)
+	sealed := r.SealState(label, pt)
 	clear(pt)
 	if err := atomicfile.Write(path, []byte(sealed)); err != nil {
 		return err

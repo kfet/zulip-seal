@@ -1,0 +1,26 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  se-helper:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Build the universal helper
+        run: |
+          swiftc -O -target arm64-apple-macos13 se/helper/main.swift -o se-arm64
+          swiftc -O -target x86_64-apple-macos13 se/helper/main.swift -o se-x86_64
+          lipo -create -output zulip-seal-se se-arm64 se-x86_64
+          shasum -a 256 zulip-seal-se > zulip-seal-se.sha256
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v v="${GITHUB_REF_NAME#v}" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" zulip-seal-se zulip-seal-se.sha256 --title "zulip-seal $GITHUB_REF_NAME" --notes-file notes.md
