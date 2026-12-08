@@ -11,6 +11,7 @@ require (
 require (
 	filippo.io/hpke v0.4.0 // indirect
 	github.com/kfet/covgate v0.1.2 // indirect
+	golang.org/x/term v0.48.0 // indirect
 )
 
 tool github.com/kfet/covgate/cmd/covgate

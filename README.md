@@ -13,8 +13,9 @@ a sealed stream can have more than one writer.
 |---|---|
 | `envelope` | Keyring (master key per epoch, HKDF per stream), `Seal`/`Open` of `zb1.` message envelopes, `t.` topic tokens, `Split` of long text, `zs1.` sealed local state |
 | `keyfile` | Key file format (`<epoch> <base64url key>` per line), `Parse` into a given allocator, `Generate`, `ReadPrivate` (mode 0600 check) |
-| `secmem` | Key memory in `memfd_secret` pages, `Harden` (no core dumps, no ptrace). Linux only; other platforms return `ErrUnsupported` |
+| `secmem` | Key memory in `memfd_secret` pages, `Harden` (no core dumps, no ptrace). Linux: `memfd_secret`; macOS: anonymous memory with `mlock`. `Protect` turns off core dumps (and on macOS denies debugger attach) but keeps a Linux process dumpable; `Harden` also sets `PR_SET_DUMPABLE=0` |
 | `enroll` | age X25519 wrap/unwrap of a key file, for enrolment out of band |
+| `keysource` | Reads a key file from where it rests: age-encrypted to a hardware plugin identity (age-plugin-se: Secure Enclave on macOS; age-plugin-tpm on Linux), a systemd credential (`systemd-creds --with-key=tpm2`), or — insecure — a plain file. No cgo |
 | `topiccache` | Token → topic name map, saved sealed |
 
 ## Wire format

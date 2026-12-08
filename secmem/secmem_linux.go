@@ -63,3 +63,13 @@ func Harden() error {
 	}
 	return nil
 }
+
+// Protect sets the core size limit to zero. Unlike Harden it keeps the
+// process dumpable, so same-user tools can still read /proc/<pid>/exe;
+// a Buffer is in memfd_secret pages, which /proc/<pid>/mem cannot read.
+func Protect() error {
+	if err := setrlimit(unix.RLIMIT_CORE, &unix.Rlimit{}); err != nil {
+		return fmt.Errorf("secmem: RLIMIT_CORE: %w", err)
+	}
+	return nil
+}

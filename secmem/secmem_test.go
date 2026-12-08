@@ -92,3 +92,16 @@ func TestZero(t *testing.T) {
 		t.Fatal("zero")
 	}
 }
+
+func TestProtect(t *testing.T) {
+	old := setrlimit
+	t.Cleanup(func() { setrlimit = old })
+	setrlimit = func(int, *unix.Rlimit) error { return errBoom }
+	if err := Protect(); !errors.Is(err, errBoom) {
+		t.Fatal(err)
+	}
+	setrlimit = func(int, *unix.Rlimit) error { return nil }
+	if err := Protect(); err != nil {
+		t.Fatal(err)
+	}
+}

@@ -1,4 +1,4 @@
-//go:build !(linux && (386 || amd64 || arm64 || loong64 || riscv64 || s390x))
+//go:build !darwin && !(linux && (386 || amd64 || arm64 || loong64 || riscv64 || s390x))
 
 package secmem
 
@@ -8,3 +8,6 @@ func New(n int) (*Buffer, error) { return nil, ErrUnsupported }
 
 // Harden fails: the Linux process controls it uses do not exist here.
 func Harden() error { return ErrUnsupported }
+
+// Protect fails: the process controls it uses do not exist here.
+func Protect() error { return ErrUnsupported }
